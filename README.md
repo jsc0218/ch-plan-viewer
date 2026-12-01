@@ -4,7 +4,7 @@ Paste ClickHouse `EXPLAIN` output, get a picture. Static page, no server, nothin
 
 **Live: https://jsc0218.github.io/ch-plan-viewer/**
 
-Or open `index.html` directly in a browser (or serve the folder with any static host). Click an example button on the page to see it without a ClickHouse server.
+Or open `index.html` directly in a browser (or serve the folder with any static host). The page has a "Try it yourself" section with copyable SQL (demo data plus the three `EXPLAIN` commands), and example buttons that work without a ClickHouse server.
 
 ## What it reads
 
