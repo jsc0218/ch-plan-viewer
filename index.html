@@ -20,7 +20,8 @@
   .hint{padding:6px 10px;border-radius:6px;margin:4px 0}
   .hint.warn{background:var(--warnbg);color:var(--warn)} .hint.info{background:var(--infobg);color:var(--info)}
   #out{margin-top:10px;overflow:auto}
-  #out svg{max-width:none;height:auto}
+  #out svg{cursor:zoom-in}
+  #out svg.fit{width:100%;height:auto}
   ul.t{list-style:none;margin:0;padding-left:26px;border-left:2px solid var(--bd)}
   ul.t.root{border:0;padding-left:0}
   li{margin:6px 0}
@@ -94,7 +95,18 @@ async function render() {
       if (!c.groups.length) throw new Error('No pipeline nodes found');
       showHints(CHPV.pipelineHints(c));
       const viz = await Viz.instance();
-      out.innerHTML = ''; out.appendChild(viz.renderSVGElement(CHPV.collapsedToDot(c)));
+      const svg = viz.renderSVGElement(CHPV.collapsedToDot(c));
+      const natural = { w: svg.getAttribute('width'), h: svg.getAttribute('height') };
+      const fit = on => {
+        svg.classList.toggle('fit', on);
+        svg.style.cursor = on ? 'zoom-in' : 'zoom-out';
+        if (on) { svg.removeAttribute('width'); svg.removeAttribute('height'); }
+        else { svg.setAttribute('width', natural.w); svg.setAttribute('height', natural.h); }
+      };
+      fit(true);
+      svg.addEventListener('click', () => fit(!svg.classList.contains('fit')));
+      out.innerHTML = ''; out.appendChild(svg);
+      $('msg').textContent = 'click the graph to toggle fit / full size';
     } else {
       const tree = CHPV.parsePlan(txt);
       if (!tree) throw new Error('Could not find a plan in the pasted text');
