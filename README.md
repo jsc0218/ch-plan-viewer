@@ -2,7 +2,9 @@
 
 Paste ClickHouse `EXPLAIN` output, get a picture. Static page, no server, nothing uploaded.
 
-Open `index.html` directly in a browser (or serve the folder with any static host).
+**Live: https://jsc0218.github.io/ch-plan-viewer/**
+
+Or open `index.html` directly in a browser (or serve the folder with any static host). Click an example button on the page to see it without a ClickHouse server.
 
 ## What it reads
 
@@ -20,7 +22,7 @@ clickhouse-client -q "EXPLAIN PLAN json=1, indexes=1 SELECT ... FORMAT TSVRaw" |
 
 ## Hints
 
-- Scans of 10+ granules that read 90% or more are flagged as barely pruned.
+- Scans of 10+ granules that read 90% or more are flagged as barely pruned, but only when the query has a filter (a `WHERE`/`PREWHERE` on the scan, or a non-trivial key condition). Unfiltered full scans are expected and not flagged.
 - Pipelines with every stage one lane wide are flagged as single-threaded.
 - `Resize` and single-lane stages between parallel ones get a neutral note; these are often expected.
 
@@ -30,7 +32,9 @@ clickhouse-client -q "EXPLAIN PLAN json=1, indexes=1 SELECT ... FORMAT TSVRaw" |
 
 ## Scope
 
-Tested with ClickHouse 26.11 only. Unknown fields are shown as raw key/values. Fixtures in `fixtures/` are real output; `npm test` parses them. Regenerate the page's built-in examples with `npm run examples`.
+Tested with ClickHouse 26.11 only, on: aggregate, join, subquery, CTE, UNION, window, `FINAL`, projection, `ARRAY JOIN`, `DISTINCT`, Distributed, point lookup, and non-key filter queries. Unknown fields are shown as raw key/values. Fixtures in `fixtures/` are real output (queries listed in `fixtures/README.md`); `npm test` parses all of them and checks that the text and JSON plans agree.
+
+Known limits: the text plan hides `Expression` steps unless you use `actions=1`, so text and JSON trees differ in node count (scans and pruning match). In join pipelines, parallel lanes from the two sides can merge into one `×N` group when they sit at the same depth. Regenerate the page's built-in examples with `npm run examples`.
 
 ## License
 
