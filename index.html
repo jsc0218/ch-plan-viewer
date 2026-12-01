@@ -33,6 +33,12 @@
   .prune .track{height:8px;width:260px;background:var(--bar);border-radius:4px;overflow:hidden}
   .prune .fill{height:100%;background:var(--fill)}
   .err{color:var(--warn)}
+  details.try{margin:14px 0;border:1px solid var(--bd);border-radius:6px;padding:8px 12px;background:var(--card)}
+  details.try summary{cursor:pointer;font-weight:600}
+  .snip{margin:10px 0}
+  .snip .cap{display:flex;align-items:center;gap:8px;margin-bottom:4px;color:var(--mut);font-size:12px}
+  .snip pre{margin:0;padding:8px;background:var(--code);border:1px solid var(--bd);border-radius:6px;overflow:auto;font:12px/1.4 ui-monospace,Menlo,monospace;white-space:pre}
+  .snip button{padding:2px 10px;font-size:12px}
   footer{margin-top:24px;color:var(--mut);font-size:12px}
   code{background:var(--code);padding:1px 4px;border-radius:3px}
 </style>
@@ -53,6 +59,11 @@
   <button data-ex="agg.plan.txt">plan text</button>
   <button data-ex="join.plan.json">join</button>
 </div>
+<details class="try" id="try" open>
+  <summary>Try it yourself: copy a query, run it in ClickHouse, paste the result above</summary>
+  <div id="snips"></div>
+  <p class="sub" style="margin:6px 0 0">No server? Click an example button above.</p>
+</details>
 <div class="hints" id="hints"></div>
 <div id="out"></div>
 <footer>Tested with ClickHouse 26.11. Other versions may show unknown fields as raw key/values.</footer>
@@ -130,6 +141,42 @@ async function unpack(str) {
   return new Response(s).text();
 }
 
+const SNIPPETS = [
+  ['1. Create demo data (run once)',
+`CREATE TABLE plan_demo (id UInt64, k UInt32, v Float64) ENGINE = MergeTree ORDER BY id;
+INSERT INTO plan_demo SELECT number, number % 1000, rand() / 1e9 FROM numbers(5000000);`],
+  ['2a. Plan tree with index pruning: paste the output above',
+`EXPLAIN PLAN json = 1, indexes = 1
+SELECT k, count(), avg(v) FROM plan_demo WHERE id > 1000000 GROUP BY k ORDER BY k
+FORMAT TSVRaw;`],
+  ['2b. Pipeline graph: paste the output above',
+`EXPLAIN PIPELINE graph = 1, compact = 0
+SELECT k, count(), avg(v) FROM plan_demo WHERE id > 1000000 GROUP BY k ORDER BY k;`],
+  ['2c. Default text plan: paste the output above',
+`EXPLAIN PLAN indexes = 1
+SELECT k, count(), avg(v) FROM plan_demo WHERE id > 1000000 GROUP BY k ORDER BY k;`],
+  ['3. See the pruning warning (filter on a non-key column)',
+`EXPLAIN PLAN indexes = 1
+SELECT count() FROM plan_demo WHERE v > 0.0005;`],
+];
+(function buildSnippets() {
+  const box = $('snips');
+  for (const [cap, code] of SNIPPETS) {
+    const d = document.createElement('div'); d.className = 'snip';
+    const c = document.createElement('div'); c.className = 'cap';
+    const t = document.createElement('span'); t.textContent = cap;
+    const b = document.createElement('button'); b.textContent = 'Copy';
+    b.onclick = async () => {
+      try { await navigator.clipboard.writeText(code); b.textContent = 'Copied'; }
+      catch (e) { const r = document.createRange(); r.selectNodeContents(pre); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Selected'; }
+      setTimeout(() => b.textContent = 'Copy', 1500);
+    };
+    c.append(t, b);
+    const pre = document.createElement('pre'); pre.textContent = code;
+    d.append(c, pre); box.append(d);
+  }
+})();
+
 $('go').onclick = render;
 $('in').addEventListener('paste', () => setTimeout(render, 0));
 $('share').onclick = async () => {
@@ -145,6 +192,7 @@ document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { $('in').
 (async () => {
   const m = location.hash.match(/^#p=(.+)$/);
   if (!m) return;
+  $('try').open = false;
   try { $('in').value = await unpack(m[1]); render(); }
   catch (e) { $('msg').textContent = 'could not read the shared link'; }
 })();
