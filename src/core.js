@@ -146,8 +146,10 @@
       const g = groups.get(key); g.count++; g.members.push(n.id); of.set(n.id, key);
     }
     const eset = new Map();
+    for (const g of groups.values()) { g.inDeg = 0; g.outDeg = 0; }
     for (const [a, b] of p.edges) {
       if (!of.has(a) || !of.has(b)) continue;
+      groups.get(of.get(a)).outDeg++; groups.get(of.get(b)).inDeg++;
       const k = of.get(a) + '>' + of.get(b);
       const e = eset.get(k) || { from: of.get(a), to: of.get(b), count: 0 };
       e.count++; eset.set(k, e);
@@ -176,18 +178,16 @@
     for (const g of c.groups) byDepth.set(g.depth, Math.max(byDepth.get(g.depth) || 0, g.count));
     const depths = [...byDepth.keys()].sort((a, b) => a - b);
     const first = depths[0], last = depths[depths.length - 1];
+    const serial = [];
     for (const g of c.groups) {
       const before = depths.filter(d => d < g.depth).some(d => byDepth.get(d) > 1);
       const after = depths.filter(d => d > g.depth).some(d => byDepth.get(d) > 1);
-      if (g.count === 1 && before && after && g.depth !== first && g.depth !== last) {
-        g.bottleneck = true;
-        hints.push({ level: 'warn', text: `${g.name} is single-lane between parallel stages (width ${maxW} elsewhere).` });
-      }
-      if (/^Resize$/.test(g.name)) {
-        g.bottleneck = true;
-        hints.push({ level: 'info', text: 'Resize redistributes data between different lane counts.' });
+      if (g.count === 1 && g.inDeg === 1 && g.outDeg === 1 && before && after && g.depth !== first && g.depth !== last) serial.push(g.name);
+      else if (g.count === 1 && g.inDeg > 1 && g.outDeg > 1) {
+        hints.push({ level: 'info', text: `${g.name} redistributes ${g.inDeg} inputs to ${g.outDeg} outputs.` });
       }
     }
+    if (serial.length) hints.push({ level: 'info', text: `Single-lane stages between parallel ones: ${[...new Set(serial)].join(', ')}. This is often expected (join build side, final merge); check if it dominates runtime.` });
     if (maxW === 1) hints.push({ level: 'warn', text: 'Pipeline is single-threaded (every stage has width 1).' });
     return hints;
   }

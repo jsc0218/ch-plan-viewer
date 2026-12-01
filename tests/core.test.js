@@ -67,10 +67,11 @@ test('pipeline collapse groups parallel lanes', () => {
   assert.equal(total, 83);
 });
 
-test('pipeline hints flag the serial merge', () => {
+test('pipeline hints describe Resize without a false warning', () => {
   const c = C.collapsePipeline(C.parsePipeline(fx('agg.pipeline.dot')));
   const hints = C.pipelineHints(c);
-  assert.ok(hints.some(h => /Resize/.test(h.text)));
+  assert.ok(hints.some(h => /Resize redistributes 10 inputs to 10 outputs/.test(h.text)));
+  assert.ok(hints.every(h => h.level !== 'warn'), 'agg pipeline is parallel; no warnings expected');
   const dot = C.collapsedToDot(c);
   assert.match(dot, /^digraph/);
   assert.match(dot, /×10/);
@@ -87,4 +88,13 @@ test('plan hints warn when a large scan prunes nothing', () => {
   assert.equal(C.planHints(t).length, 0);
   const full = { type: 'ReadFromMergeTree', desc: 'default.t', props: {}, children: [], prune: { initial: 100, selected: 100 } };
   assert.equal(C.planHints(full).length, 1);
+});
+
+test('join pipeline collapses and renders to dot', () => {
+  const p = C.parsePipeline(fx('join.pipeline.dot'));
+  const c = C.collapsePipeline(p);
+  assert.equal(c.groups.reduce((s, g) => s + g.count, 0), p.nodes.size);
+  assert.ok(c.groups.length < p.nodes.size / 2);
+  C.pipelineHints(c);
+  assert.match(C.collapsedToDot(c), /JoiningTransform/);
 });
