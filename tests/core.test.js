@@ -134,3 +134,18 @@ test('projection scan reports the projection name', () => {
   const t = C.parsePlan(fx('projection.plan.json'));
   assert.deepEqual(scanList(t)[0][0], 'p_b');
 });
+
+test('join pipeline keeps the two scan branches separate', () => {
+  const c = C.collapsePipeline(C.parsePipeline(fx('join.pipeline.dot')));
+  const scans = c.groups.filter(g => g.name.startsWith('MergeTreeSelect'));
+  assert.deepEqual(scans.map(g => g.count).sort((a, b) => a - b), [1, 10]);
+  assert.ok(!c.groups.some(g => g.count === 11), 'no group should merge the 10-lane and 1-lane branches');
+});
+
+test('FINAL pipeline: range filters with id:detail suffixes collapse to one group', () => {
+  assert.equal(C.baseName('FilterSortedStreamByRange_4:filter values in (-inf, (8192)]'), 'FilterSortedStreamByRange');
+  assert.equal(C.baseName('MergeTreeSelect(pool: ReadPool, algorithm: Thread)_0'), 'MergeTreeSelect(pool: ReadPool, algorithm: Thread)');
+  const c = C.collapsePipeline(C.parsePipeline(fx('final.pipeline.dot')));
+  assert.ok(c.groups.length < 20, 'got ' + c.groups.length + ' groups');
+  assert.equal(c.groups.find(g => g.name === 'FilterSortedStreamByRange').count, 14);
+});

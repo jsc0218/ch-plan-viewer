@@ -125,8 +125,9 @@
     return { nodes, edges };
   }
 
-  // "ExpressionTransform_12" -> "ExpressionTransform"; "MergeTreeSelect(pool: ReadPool)_0" keeps the "(...)".
-  function baseName(label) { return label.replace(/_\d+$/, ''); }
+  // "ExpressionTransform_12" -> "ExpressionTransform"; "MergeTreeSelect(pool: ReadPool)_0" keeps the "(...)";
+  // "FilterSortedStreamByRange_4:filter values in (...)" -> "FilterSortedStreamByRange" (id and detail dropped).
+  function baseName(label) { return label.replace(/_\d+(:.*)?$/, ''); }
 
   // Collapse parallel lanes: same base name at the same topological depth become one "xN" node.
   function collapsePipeline(p) {
@@ -142,9 +143,13 @@
     };
     for (const id of p.nodes.keys()) visit(id);
 
+    // Group nodes that have the same name AND the same set of predecessor groups, processed in
+    // topological order. Parallel lanes of one branch collapse; separate branches stay separate.
     const groups = new Map(), of = new Map();
-    for (const n of p.nodes.values()) {
-      const key = depth.get(n.id) + '|' + baseName(n.label);
+    const order = [...p.nodes.values()].sort((a, b) => depth.get(a.id) - depth.get(b.id));
+    for (const n of order) {
+      const predKeys = [...new Set(preds.get(n.id).map(x => of.get(x)))].sort();
+      const key = baseName(n.label) + '|' + predKeys.join(',');
       if (!groups.has(key)) groups.set(key, { key, name: baseName(n.label), depth: depth.get(n.id), count: 0, members: [] });
       const g = groups.get(key); g.count++; g.members.push(n.id); of.set(n.id, key);
     }
