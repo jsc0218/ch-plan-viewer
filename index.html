@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClickHouse Plan Viewer</title>
+<style>
+  :root{--bg:#fff;--fg:#14171a;--mut:#667;--card:#f4f7ff;--bd:#b9c6e4;--bar:#e3e8f2;--fill:#2f6fdb;--warn:#c0392b;--warnbg:#fdecea;--info:#8a6d00;--infobg:#fff6d6;--code:#f1f3f5}
+  @media(prefers-color-scheme:dark){:root{--bg:#15171a;--fg:#e8eaed;--mut:#9aa;--card:#1d2330;--bd:#3a4766;--bar:#2a3142;--fill:#5b94f0;--warn:#ff8a7d;--warnbg:#3a1f1c;--info:#e6c75a;--infobg:#33290e;--code:#22262c}}
+  *{box-sizing:border-box}
+  body{font:14px/1.45 system-ui,sans-serif;margin:0 auto;padding:16px;max-width:1200px;background:var(--bg);color:var(--fg)}
+  h1{font-size:18px;margin:0 0 4px} p.sub{color:var(--mut);margin:0 0 12px}
+  textarea{width:100%;height:150px;font:12px ui-monospace,Menlo,monospace;background:var(--code);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:8px}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  button{padding:6px 12px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--fill)}
+  .grow{flex:1}
+  #msg{color:var(--mut);font-size:12px}
+  .hints{margin:10px 0}
+  .hint{padding:6px 10px;border-radius:6px;margin:4px 0}
+  .hint.warn{background:var(--warnbg);color:var(--warn)} .hint.info{background:var(--infobg);color:var(--info)}
+  #out{margin-top:10px;overflow:auto}
+  #out svg{max-width:none;height:auto}
+  ul.t{list-style:none;margin:0;padding-left:26px;border-left:2px solid var(--bd)}
+  ul.t.root{border:0;padding-left:0}
+  li{margin:6px 0}
+  .card{display:inline-block;max-width:100%;vertical-align:top;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px 10px}
+  .card .ty{font-weight:600} .card .ds{color:var(--mut);margin-left:6px}
+  .props{margin-top:4px;font:11px ui-monospace,Menlo,monospace;color:var(--mut);display:grid;grid-template-columns:max-content 1fr;gap:1px 10px}
+  .props b{font-weight:500}
+  .prune{margin-top:6px;font-size:12px}
+  .prune .track{height:8px;width:260px;background:var(--bar);border-radius:4px;overflow:hidden}
+  .prune .fill{height:100%;background:var(--fill)}
+  .err{color:var(--warn)}
+  footer{margin-top:24px;color:var(--mut);font-size:12px}
+  code{background:var(--code);padding:1px 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<h1>ClickHouse Plan Viewer</h1>
+<p class="sub">Paste <code>EXPLAIN PIPELINE graph=1</code>, <code>EXPLAIN PLAN json=1, indexes=1</code> or the default text plan. Everything runs in your browser; nothing is uploaded.</p>
+
+<textarea id="in" spellcheck="false" placeholder="paste a plan here"></textarea>
+<div class="bar">
+  <button id="go">Render</button>
+  <button id="share">Copy share link</button>
+  <span id="msg"></span>
+  <span class="grow"></span>
+  <span>Examples:</span>
+  <button data-ex="agg.pipeline.dot">pipeline</button>
+  <button data-ex="agg.plan.json">plan json</button>
+  <button data-ex="agg.plan.txt">plan text</button>
+  <button data-ex="join.plan.json">join</button>
+</div>
+<div class="hints" id="hints"></div>
+<div id="out"></div>
+<footer>Tested with ClickHouse 26.11. Other versions may show unknown fields as raw key/values.</footer>
+
+<script src="vendor/viz-standalone.js"></script>
+<script src="src/core.js"></script>
+<script src="src/examples.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = v => typeof v === 'object' ? JSON.stringify(v) : String(v);
+
+function cardHtml(n) {
+  const props = Object.entries(n.props).filter(([, v]) => v !== '' && v != null);
+  let h = '<span class="card"><span class="ty">' + esc(n.type) + '</span>' +
+    (n.desc ? '<span class="ds">' + esc(n.desc) + '</span>' : '');
+  if (props.length) h += '<div class="props">' + props.map(([k, v]) => '<b>' + esc(k) + '</b><span>' + esc(fmt(v)) + '</span>').join('') + '</div>';
+  if (n.prune) {
+    const p = n.prune, pct = p.initial ? 100 * p.selected / p.initial : 0;
+    h += '<div class="prune">granules ' + p.selected + ' / ' + p.initial + ' (' + pct.toFixed(0) + '%)' +
+      '<div class="track"><div class="fill" style="width:' + pct.toFixed(1) + '%"></div></div></div>';
+  }
+  return h + '</span>';
+}
+function treeHtml(n) {
+  return '<li>' + cardHtml(n) + (n.children.length ? '<ul class="t">' + n.children.map(treeHtml).join('') + '</ul>' : '') + '</li>';
+}
+function showHints(list) {
+  $('hints').innerHTML = list.map(h => '<div class="hint ' + h.level + '">' + esc(h.text) + '</div>').join('');
+}
+
+async function render() {
+  const txt = $('in').value.trim(), out = $('out');
+  $('msg').textContent = ''; showHints([]);
+  if (!txt) { out.innerHTML = ''; return; }
+  try {
+    const kind = CHPV.detect(txt);
+    if (kind === 'dot') {
+      const c = CHPV.collapsePipeline(CHPV.parsePipeline(txt));
+      if (!c.groups.length) throw new Error('No pipeline nodes found');
+      showHints(CHPV.pipelineHints(c));
+      const viz = await Viz.instance();
+      out.innerHTML = ''; out.appendChild(viz.renderSVGElement(CHPV.collapsedToDot(c)));
+    } else {
+      const tree = CHPV.parsePlan(txt);
+      if (!tree) throw new Error('Could not find a plan in the pasted text');
+      showHints(CHPV.planHints(tree));
+      out.innerHTML = '<ul class="t root">' + treeHtml(tree) + '</ul>';
+    }
+  } catch (e) { out.innerHTML = '<div class="err">' + esc(e.message) + '</div>'; }
+}
+
+// Share link: deflate + base64url in the URL fragment (never sent to a server).
+async function pack(text) {
+  const s = new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  const buf = new Uint8Array(await new Response(s).arrayBuffer());
+  let b = ''; buf.forEach(x => b += String.fromCharCode(x));
+  return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function unpack(str) {
+  const b = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+  const buf = Uint8Array.from(b, c => c.charCodeAt(0));
+  const s = new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Response(s).text();
+}
+
+$('go').onclick = render;
+$('in').addEventListener('paste', () => setTimeout(render, 0));
+$('share').onclick = async () => {
+  const t = $('in').value.trim();
+  if (!t) { $('msg').textContent = 'nothing to share'; return; }
+  const link = location.href.split('#')[0] + '#p=' + await pack(t);
+  try { await navigator.clipboard.writeText(link); $('msg').textContent = 'link copied (' + link.length + ' chars)'; }
+  catch (e) { history.replaceState(null, '', link); $('msg').textContent = 'link is in the address bar'; }
+  if (link.length > 8000) $('msg').textContent += ' (long; some apps may truncate it)';
+};
+document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { $('in').value = EXAMPLES[b.dataset.ex]; render(); });
+
+(async () => {
+  const m = location.hash.match(/^#p=(.+)$/);
+  if (!m) return;
+  try { $('in').value = await unpack(m[1]); render(); }
+  catch (e) { $('msg').textContent = 'could not read the shared link'; }
+})();
+</script>
+</body>
+</html>
