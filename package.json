@@ -1,0 +1,11 @@
+{
+  "name": "ch-plan-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Paste-in viewer for ClickHouse EXPLAIN output",
+  "scripts": {
+    "test": "node --test tests/core.test.js",
+    "examples": "node tools/gen-examples.js"
+  },
+  "license": "MIT"
+}
