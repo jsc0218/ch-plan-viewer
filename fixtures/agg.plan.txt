@@ -1,0 +1,23 @@
+Output: k, count(), avg(v)
+
+Sorting (Sorting for ORDER BY)
+│  Sort description: k ASC
+└──Aggregating
+   │  Keys: k
+   │  Aggregates: count(), avg(v)
+   │  Skip merging: 0
+   └──ReadFromMergeTree (default.plan_demo)
+         Read type: Default
+         Parts: 5 | Granules: 490
+         Output: k, v
+         Prewhere filter
+         Prewhere filter column:  id > 1000000
+         Indexes:
+           PrimaryKey
+             Keys:
+               id
+             Condition: (id in [1000001, +Inf))
+             Parts: 5/5
+             Granules: 490/612
+             Search Algorithm: binary search
+           Ranges: 5

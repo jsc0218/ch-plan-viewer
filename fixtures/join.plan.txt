@@ -1,0 +1,58 @@
+Output: name, count(), sum(v)
+
+Limit (preliminary LIMIT)
+│  Limit 10
+│  Offset 0
+└──Sorting (Sorting for ORDER BY)
+   │  Sort description: count() DESC
+   │  Limit 10
+   └──Aggregating
+      │  Keys: name
+      │  Aggregates: count(), sum(v)
+      │  Skip merging: 0
+      │  Bucket top-K: 10 descending
+      └──Join (JOIN FillRightFirst)
+         │  p[2000000] ⋈ d[1000]
+         │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+         │  Cost: estimated 2.03 million
+         │  Selectivity: estimated (NDV) 0.001016
+         │  Output rows: estimated 2.03 million
+         │  Left: rows estimated 2.00 million
+         │  Right: rows estimated 1.00 thousand
+         │  Join conditions: k = k
+         │  Input (left): k, v
+         │  Input (right): k, name
+         ├──ReadFromMergeTree (default.plan_demo)
+         │     Read type: Default
+         │     Parts: 2 | Granules: 245
+         │     Output: k, v
+         │     Prewhere filter
+         │     Prewhere filter column:  id < 2000000
+         │     Runtime filters: RF1(k, k from default.dim)
+         │     Indexes:
+         │       Statistics
+         │         Keys:
+         │           id
+         │         Parts: 2/5
+         │         Granules: 272/612
+         │       PrimaryKey
+         │         Keys:
+         │           id
+         │         Condition: (id in (-Inf, 1999999])
+         │         Parts: 2/2
+         │         Granules: 245/272
+         │         Search Algorithm: binary search
+         │       Ranges: 2
+         └──BuildRuntimeFilter (Build runtime join filter on k)
+            │  Filter id: RF1
+            │  Source table: default.dim
+            └──ReadFromMergeTree (default.dim)
+                  Read type: Default
+                  Parts: 1 | Granules: 1
+                  Output: name, k
+                  Indexes:
+                    PrimaryKey
+                      Condition: true
+                      Parts: 1/1
+                      Granules: 1/1
+                    Ranges: 1
