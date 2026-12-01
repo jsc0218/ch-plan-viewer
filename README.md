@@ -10,7 +10,7 @@ Or open `index.html` directly in a browser (or serve the folder with any static 
 
 | Paste | Command | Shown as |
 |---|---|---|
-| Pipeline | `EXPLAIN PIPELINE graph=1, compact=0 ...` | Graph with parallel lanes collapsed to `Name ×N` |
+| Pipeline | `EXPLAIN PIPELINE graph=1, compact=0 ...` | Graph with parallel lanes collapsed to `Name ×N` (nodes with the same name and the same inputs merge; separate branches stay separate). Fits the page width; click the graph for full size |
 | Plan JSON | `EXPLAIN PLAN json=1, indexes=1 ... FORMAT TSVRaw` | Node cards with a granule pruning bar on scans |
 | Plan text | `EXPLAIN PLAN indexes=1 ...` | Same cards as JSON |
 
@@ -34,7 +34,7 @@ clickhouse-client -q "EXPLAIN PLAN json=1, indexes=1 SELECT ... FORMAT TSVRaw" |
 
 Tested with ClickHouse 26.11 only, on: aggregate, join, subquery, CTE, UNION, window, `FINAL`, projection, `ARRAY JOIN`, `DISTINCT`, Distributed, point lookup, and non-key filter queries. Unknown fields are shown as raw key/values. Fixtures in `fixtures/` are real output (queries listed in `fixtures/README.md`); `npm test` parses all of them and checks that the text and JSON plans agree.
 
-Known limits: the text plan hides `Expression` steps unless you use `actions=1`, so text and JSON trees differ in node count (scans and pruning match). In join pipelines, parallel lanes from the two sides can merge into one `×N` group when they sit at the same depth. Regenerate the page's built-in examples with `npm run examples`.
+Known limits: the text plan hides `Expression` steps unless you use `actions=1`, so text and JSON trees differ in node count (scans and pruning match). Regenerate the page's built-in examples with `npm run examples`.
 
 ## License
 
