@@ -83,20 +83,23 @@
 
   // Turn detail lines into props; pull "Granules: a/b" into a pruning summary.
   function textFinish(n) {
-    const pr = [];
-    let granules = null, parts = null;
+    const gran = [], parts = [];
     for (const d of n.details) {
       const kv = d.match(/^\s*([^:]+):\s*(.*)$/);
       if (!kv) continue;
       const key = kv[1].trim(), val = kv[2].trim();
       const frac = val.match(/^(\d+)\s*\/\s*(\d+)$/);
-      if (key === 'Granules' && frac) granules = { selected: +frac[1], initial: +frac[2] };
-      else if (key === 'Parts' && frac) parts = { selected: +frac[1], initial: +frac[2] };
+      if (key === 'Granules' && frac) gran.push({ selected: +frac[1], initial: +frac[2] });
+      else if (key === 'Parts' && frac) parts.push({ selected: +frac[1], initial: +frac[2] });
       else if (val && n.props[key] === undefined) n.props[key] = val;
     }
-    // A scan node lists total Granules under props; the last "a/b" under Indexes is the pruned figure.
-    n.prune = granules ? { initial: granules.initial, selected: granules.selected,
-      initialParts: parts && parts.initial, selectedParts: parts && parts.selected, steps: [] } : null;
+    // One "a/b" per index step: overall pruning is first step's initial -> last step's selected.
+    n.prune = gran.length ? {
+      initial: gran[0].initial, selected: gran[gran.length - 1].selected,
+      initialParts: parts.length ? parts[0].initial : undefined,
+      selectedParts: parts.length ? parts[parts.length - 1].selected : undefined,
+      steps: [],
+    } : null;
     n.children = n.children.map(textFinish);
     delete n.details; delete n.depth;
     return n;
@@ -194,15 +197,26 @@
 
   // ---- plan hints ----------------------------------------------------------
 
+  // A scan "has a filter" if a Filter node reaches it through only Expression/Filter nodes,
+  // or it has a Prewhere, or its primary key condition is not the trivial "true".
+  function scanFiltered(n, filterAbove) {
+    if (filterAbove) return true;
+    if (Object.keys(n.props).some(k => /^Prewhere/i.test(k))) return true;
+    const conds = (n.prune && n.prune.steps || []).map(x => x.condition);
+    if (n.props.Condition !== undefined) conds.push(n.props.Condition);
+    return conds.some(c => c != null && String(c).trim() !== 'true');
+  }
+
   function planHints(tree) {
     const hints = [];
-    (function walk(n) {
-      if (/^ReadFromMergeTree/.test(n.type) && n.prune && n.prune.initial >= 10) {
+    (function walk(n, filterAbove) {
+      if (/^ReadFromMergeTree/.test(n.type) && n.prune && n.prune.initial >= 10 && scanFiltered(n, filterAbove)) {
         const pct = 100 * n.prune.selected / n.prune.initial;
-        if (pct >= 90) hints.push({ level: 'warn', text: `${n.desc || n.type}: reads ${n.prune.selected}/${n.prune.initial} granules (${pct.toFixed(0)}%), little index pruning.` });
+        if (pct >= 90) hints.push({ level: 'warn', text: `${n.desc || n.type}: reads ${n.prune.selected}/${n.prune.initial} granules (${pct.toFixed(0)}%) despite a filter; the primary key is not helping.` });
       }
-      n.children.forEach(walk);
-    })(tree);
+      const next = n.type === 'Filter' ? true : (n.type === 'Expression' ? filterAbove : false);
+      n.children.forEach(c => walk(c, next));
+    })(tree, false);
     return hints;
   }
 
