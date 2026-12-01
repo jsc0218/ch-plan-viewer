@@ -1,0 +1,90 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const C = require('../src/core.js');
+
+const fx = f => fs.readFileSync(path.join(__dirname, '..', 'fixtures', f), 'utf8');
+const find = (n, t) => n.type === t ? n : n.children.map(c => find(c, t)).find(Boolean);
+
+test('detect formats', () => {
+  assert.equal(C.detect(fx('agg.pipeline.dot')), 'dot');
+  assert.equal(C.detect(fx('agg.plan.json')), 'json');
+  assert.equal(C.detect(fx('agg.plan.txt')), 'text');
+});
+
+test('json plan tree and granule pruning', () => {
+  const t = C.parsePlan(fx('agg.plan.json'));
+  assert.equal(t.type, 'Expression');
+  const scan = find(t, 'ReadFromMergeTree');
+  assert.equal(scan.desc, 'default.plan_demo');
+  assert.equal(scan.prune.initial, 612);
+  assert.equal(scan.prune.selected, 490);
+});
+
+test('json join plan keeps both scans', () => {
+  const t = C.parsePlan(fx('join.plan.json'));
+  const join = find(t, 'Join');
+  assert.ok(join);
+  assert.equal(join.props.Type, 'INNER');
+  const scans = [];
+  (function w(n) { if (n.type === 'ReadFromMergeTree') scans.push(n); n.children.forEach(w); })(t);
+  assert.deepEqual(scans.map(s => s.desc).sort(), ['default.dim', 'default.plan_demo']);
+});
+
+test('text plan matches json plan shape and pruning', () => {
+  const t = C.parsePlan(fx('agg.plan.txt'));
+  assert.equal(t.type, 'Sorting');
+  const agg = find(t, 'Aggregating');
+  assert.ok(agg);
+  assert.equal(agg.props.Keys, 'k');
+  const scan = find(t, 'ReadFromMergeTree');
+  assert.equal(scan.desc, 'default.plan_demo');
+  assert.equal(scan.prune.initial, 612);
+  assert.equal(scan.prune.selected, 490);
+  assert.deepEqual(t.header, ['Output: k, count(), avg(v)']);
+});
+
+test('text join plan parses two scans', () => {
+  const t = C.parsePlan(fx('join.plan.txt'));
+  const scans = [];
+  (function w(n) { if (n.type === 'ReadFromMergeTree') scans.push(n.desc); n.children.forEach(w); })(t);
+  assert.deepEqual(scans.sort(), ['default.dim', 'default.plan_demo']);
+});
+
+test('pipeline parses all nodes and edges', () => {
+  const p = C.parsePipeline(fx('agg.pipeline.dot'));
+  assert.equal(p.nodes.size, 83);
+  assert.ok(p.edges.length > 80);
+});
+
+test('pipeline collapse groups parallel lanes', () => {
+  const c = C.collapsePipeline(C.parsePipeline(fx('agg.pipeline.dot')));
+  assert.ok(c.groups.length < 20, 'collapsed to few groups, got ' + c.groups.length);
+  const scan = c.groups.find(g => g.name.startsWith('MergeTreeSelect'));
+  assert.equal(scan.count, 10);
+  const total = c.groups.reduce((s, g) => s + g.count, 0);
+  assert.equal(total, 83);
+});
+
+test('pipeline hints flag the serial merge', () => {
+  const c = C.collapsePipeline(C.parsePipeline(fx('agg.pipeline.dot')));
+  const hints = C.pipelineHints(c);
+  assert.ok(hints.some(h => /Resize/.test(h.text)));
+  const dot = C.collapsedToDot(c);
+  assert.match(dot, /^digraph/);
+  assert.match(dot, /×10/);
+});
+
+test('plan hints stay quiet when pruning is good', () => {
+  const t = C.parsePlan(fx('join.plan.json'));
+  assert.ok(C.planHints(t).every(h => !/little index pruning/.test(h.text)));
+});
+
+test('plan hints warn when a large scan prunes nothing', () => {
+  const t = C.parsePlan(fx('agg.plan.json'));
+  // agg query reads 490/612 granules (80%), below the 90% threshold
+  assert.equal(C.planHints(t).length, 0);
+  const full = { type: 'ReadFromMergeTree', desc: 'default.t', props: {}, children: [], prune: { initial: 100, selected: 100 } };
+  assert.equal(C.planHints(full).length, 1);
+});
