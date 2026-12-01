@@ -1,0 +1,46 @@
+Output: name, sum(v)
+
+JoinLazyColumnsStep
+├──Limit (preliminary LIMIT)
+│  │  Limit 3
+│  │  Offset 0
+│  └──Sorting (Sorting for ORDER BY)
+│     │  Sort description: sum(v) DESC
+│     │  Limit 3
+│     └──Join (JOIN FillRightFirst)
+│        │  d[1000] ⋈ R0[984]
+│        │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+│        │  Cost: estimated 1.00 thousand
+│        │  Selectivity: estimated (NDV) 0.001016
+│        │  Output rows: estimated 1.00 thousand
+│        │  Left: rows estimated 1.00 thousand
+│        │  Right: rows estimated 984.00
+│        │  Join conditions: k = k
+│        │  Input (left): k, __global_row_index_0
+│        │  Input (right): k, s
+│        ├──ReadFromMergeTree (default.dim)
+│        │     Read type: Default
+│        │     Parts: 1 | Granules: 1
+│        │     Output: _part_offset, _part_starting_offset, k
+│        │     Indexes:
+│        │       PrimaryKey
+│        │         Condition: true
+│        │         Parts: 1/1
+│        │         Granules: 1/1
+│        │       Ranges: 1
+│        └──Aggregating
+│           │  Keys: k
+│           │  Aggregates: sum(v)
+│           │  Skip merging: 0
+│           └──ReadFromMergeTree (default.plan_demo)
+│                 Read type: Default
+│                 Parts: 5 | Granules: 612
+│                 Output: k, v
+│                 Indexes:
+│                   PrimaryKey
+│                     Condition: true
+│                     Parts: 5/5
+│                     Granules: 612/612
+│                   Ranges: 5
+└──LazilyReadFromMergeTree
+      Lazily read columns: name

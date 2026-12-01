@@ -1,0 +1,405 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Expression",
+      "Node Id": "Expression_10",
+      "Description": "Project names",
+      "Expression": {
+        "Inputs": [
+          {
+            "Name": "__table1.k",
+            "Type": "UInt32"
+          },
+          {
+            "Name": "row_number() OVER (PARTITION BY __table1.k ORDER BY __table1.v ASC)",
+            "Type": "UInt64"
+          },
+          {
+            "Name": "__table1.v",
+            "Type": "Float64"
+          }
+        ],
+        "Actions": [
+          {
+            "Node Type": "INPUT",
+            "Result Type": "UInt32",
+            "Result Name": "__table1.k",
+            "Arguments": [0],
+            "Removed Arguments": [],
+            "Result": 0
+          },
+          {
+            "Node Type": "INPUT",
+            "Result Type": "UInt64",
+            "Result Name": "row_number() OVER (PARTITION BY __table1.k ORDER BY __table1.v ASC)",
+            "Arguments": [1],
+            "Removed Arguments": [],
+            "Result": 1
+          },
+          {
+            "Node Type": "INPUT",
+            "Result Type": "Float64",
+            "Result Name": "__table1.v",
+            "Arguments": [2],
+            "Removed Arguments": [],
+            "Result": 2
+          },
+          {
+            "Node Type": "ALIAS",
+            "Result Type": "UInt32",
+            "Result Name": "k",
+            "Arguments": [0],
+            "Removed Arguments": [0],
+            "Result": 3
+          },
+          {
+            "Node Type": "ALIAS",
+            "Result Type": "UInt64",
+            "Result Name": "rn",
+            "Arguments": [1],
+            "Removed Arguments": [1],
+            "Result": 0
+          },
+          {
+            "Node Type": "ALIAS",
+            "Result Type": "Float64",
+            "Result Name": "v",
+            "Arguments": [2],
+            "Removed Arguments": [2],
+            "Result": 1
+          }
+        ],
+        "Outputs": [
+          {
+            "Name": "k",
+            "Type": "UInt32"
+          },
+          {
+            "Name": "v",
+            "Type": "Float64"
+          },
+          {
+            "Name": "rn",
+            "Type": "UInt64"
+          }
+        ],
+        "Positions": [3, 1, 0]
+      },
+      "Plans": [
+        {
+          "Node Type": "Limit",
+          "Node Id": "Limit_9",
+          "Description": "preliminary LIMIT",
+          "Limit": 10,
+          "Offset": 0,
+          "With Ties": false,
+          "Reads All Data": false,
+          "Plans": [
+            {
+              "Node Type": "Sorting",
+              "Node Id": "Sorting_8",
+              "Description": "Sorting for ORDER BY",
+              "Sort Description": [
+                {
+                  "Column": "__table1.k",
+                  "Ascending": true,
+                  "With Fill": false
+                },
+                {
+                  "Column": "row_number() OVER (PARTITION BY __table1.k ORDER BY __table1.v ASC)",
+                  "Ascending": true,
+                  "With Fill": false
+                }
+              ],
+              "Limit": 10,
+              "Plans": [
+                {
+                  "Node Type": "Expression",
+                  "Node Id": "Expression_12",
+                  "Description": "(Before ORDER BY + Projection)",
+                  "Expression": {
+                    "Inputs": [
+                      {
+                        "Name": "__table1.k",
+                        "Type": "UInt32"
+                      },
+                      {
+                        "Name": "__table1.v",
+                        "Type": "Float64"
+                      },
+                      {
+                        "Name": "row_number() OVER (PARTITION BY __table1.k ORDER BY __table1.v ASC)",
+                        "Type": "UInt64"
+                      }
+                    ],
+                    "Actions": [
+                      {
+                        "Node Type": "INPUT",
+                        "Result Type": "UInt32",
+                        "Result Name": "__table1.k",
+                        "Arguments": [0],
+                        "Removed Arguments": [0],
+                        "Result": 0
+                      },
+                      {
+                        "Node Type": "INPUT",
+                        "Result Type": "Float64",
+                        "Result Name": "__table1.v",
+                        "Arguments": [1],
+                        "Removed Arguments": [1],
+                        "Result": 1
+                      },
+                      {
+                        "Node Type": "INPUT",
+                        "Result Type": "UInt64",
+                        "Result Name": "row_number() OVER (PARTITION BY __table1.k ORDER BY __table1.v ASC)",
+                        "Arguments": [2],
+                        "Removed Arguments": [2],
+                        "Result": 2
+                      }
+                    ],
+                    "Outputs": [
+                      {
+                        "Name": "__table1.k",
+                        "Type": "UInt32"
+                      },
+                      {
+                        "Name": "row_number() OVER (PARTITION BY __table1.k ORDER BY __table1.v ASC)",
+                        "Type": "UInt64"
+                      },
+                      {
+                        "Name": "__table1.v",
+                        "Type": "Float64"
+                      }
+                    ],
+                    "Positions": [0, 2, 1]
+                  },
+                  "Plans": [
+                    {
+                      "Node Type": "Window",
+                      "Node Id": "Window_5",
+                      "Description": "Window step for window 'PARTITION BY __table1.k ORDER BY __table1.v ASC'",
+                      "Partition By": ["__table1.k"],
+                      "Sort Description": [
+                        {
+                          "Column": "__table1.v",
+                          "Ascending": true,
+                          "With Fill": false
+                        }
+                      ],
+                      "Functions": ["row_number() OVER (PARTITION BY __table1.k ORDER BY __table1.v ASC)"],
+                      "Plans": [
+                        {
+                          "Node Type": "Sorting",
+                          "Node Id": "Sorting_4",
+                          "Description": "Sorting for window 'PARTITION BY __table1.k ORDER BY __table1.v ASC'",
+                          "Sort Description": [
+                            {
+                              "Column": "__table1.k",
+                              "Ascending": true,
+                              "With Fill": false
+                            },
+                            {
+                              "Column": "__table1.v",
+                              "Ascending": true,
+                              "With Fill": false
+                            }
+                          ],
+                          "Plans": [
+                            {
+                              "Node Type": "Expression",
+                              "Node Id": "Expression_3",
+                              "Description": "Before WINDOW",
+                              "Expression": {
+                                "Inputs": [
+                                  {
+                                    "Name": "__table1.k",
+                                    "Type": "UInt32"
+                                  },
+                                  {
+                                    "Name": "__table1.v",
+                                    "Type": "Float64"
+                                  }
+                                ],
+                                "Actions": [
+                                  {
+                                    "Node Type": "INPUT",
+                                    "Result Type": "UInt32",
+                                    "Result Name": "__table1.k",
+                                    "Arguments": [0],
+                                    "Removed Arguments": [0],
+                                    "Result": 0
+                                  },
+                                  {
+                                    "Node Type": "INPUT",
+                                    "Result Type": "Float64",
+                                    "Result Name": "__table1.v",
+                                    "Arguments": [1],
+                                    "Removed Arguments": [1],
+                                    "Result": 1
+                                  }
+                                ],
+                                "Outputs": [
+                                  {
+                                    "Name": "__table1.k",
+                                    "Type": "UInt32"
+                                  },
+                                  {
+                                    "Name": "__table1.v",
+                                    "Type": "Float64"
+                                  }
+                                ],
+                                "Positions": [0, 1]
+                              },
+                              "Plans": [
+                                {
+                                  "Node Type": "Expression",
+                                  "Node Id": "Expression_13",
+                                  "Description": "(WHERE + Change column names to column identifiers)",
+                                  "Expression": {
+                                    "Inputs": [
+                                      {
+                                        "Name": "k",
+                                        "Type": "UInt32"
+                                      },
+                                      {
+                                        "Name": "v",
+                                        "Type": "Float64"
+                                      }
+                                    ],
+                                    "Actions": [
+                                      {
+                                        "Node Type": "INPUT",
+                                        "Result Type": "UInt32",
+                                        "Result Name": "k",
+                                        "Arguments": [0],
+                                        "Removed Arguments": [],
+                                        "Result": 0
+                                      },
+                                      {
+                                        "Node Type": "INPUT",
+                                        "Result Type": "Float64",
+                                        "Result Name": "v",
+                                        "Arguments": [1],
+                                        "Removed Arguments": [],
+                                        "Result": 1
+                                      },
+                                      {
+                                        "Node Type": "ALIAS",
+                                        "Result Type": "UInt32",
+                                        "Result Name": "__table1.k",
+                                        "Arguments": [0],
+                                        "Removed Arguments": [0],
+                                        "Result": 2
+                                      },
+                                      {
+                                        "Node Type": "ALIAS",
+                                        "Result Type": "Float64",
+                                        "Result Name": "__table1.v",
+                                        "Arguments": [1],
+                                        "Removed Arguments": [1],
+                                        "Result": 0
+                                      }
+                                    ],
+                                    "Outputs": [
+                                      {
+                                        "Name": "__table1.k",
+                                        "Type": "UInt32"
+                                      },
+                                      {
+                                        "Name": "__table1.v",
+                                        "Type": "Float64"
+                                      }
+                                    ],
+                                    "Positions": [2, 0]
+                                  },
+                                  "Plans": [
+                                    {
+                                      "Node Type": "ReadFromMergeTree",
+                                      "Node Id": "ReadFromMergeTree_0",
+                                      "Description": "default.plan_demo",
+                                      "Read Type": "Default",
+                                      "Parts": 1,
+                                      "Granules": 7,
+                                      "Prewhere info": {
+                                        "Need filter": true,
+                                        "Prewhere filter": {
+                                          "Prewhere filter column": "less(__table1.id, 50000_UInt16)",
+                                          "Prewhere filter remove filter column": true,
+                                          "Prewhere filter expression": {
+                                            "Inputs": [
+                                              {
+                                                "Name": "id",
+                                                "Type": "UInt64"
+                                              }
+                                            ],
+                                            "Actions": [
+                                              {
+                                                "Node Type": "INPUT",
+                                                "Result Type": "UInt64",
+                                                "Result Name": "id",
+                                                "Arguments": [0],
+                                                "Removed Arguments": [],
+                                                "Result": 0
+                                              },
+                                              {
+                                                "Node Type": "COLUMN",
+                                                "Result Type": "UInt16",
+                                                "Result Name": "50000_UInt16",
+                                                "Column": "Const(UInt16)",
+                                                "Arguments": [],
+                                                "Removed Arguments": [],
+                                                "Result": 1
+                                              },
+                                              {
+                                                "Node Type": "FUNCTION",
+                                                "Result Type": "UInt8",
+                                                "Result Name": "less(__table1.id, 50000_UInt16)",
+                                                "Function": "less",
+                                                "Compiled": false,
+                                                "Arguments": [0, 1],
+                                                "Removed Arguments": [0, 1],
+                                                "Result": 2
+                                              }
+                                            ],
+                                            "Outputs": [
+                                              {
+                                                "Name": "less(__table1.id, 50000_UInt16)",
+                                                "Type": "UInt8"
+                                              }
+                                            ],
+                                            "Positions": [2]
+                                          }
+                                        }
+                                      },
+                                      "Indexes": [
+                                        {
+                                          "Type": "PrimaryKey",
+                                          "Keys": ["id"],
+                                          "Condition": "(id in (-Inf, 49999])",
+                                          "Search Algorithm": "binary search",
+                                          "Initial Parts": 5,
+                                          "Selected Parts": 1,
+                                          "Initial Granules": 612,
+                                          "Selected Granules": 7
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

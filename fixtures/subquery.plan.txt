@@ -1,0 +1,25 @@
+Output: k, count()
+
+Limit (preliminary LIMIT)
+│  Limit 5
+│  Offset 0
+└──Sorting (Sorting for ORDER BY)
+   │  Sort description: count() DESC
+   │  Limit 5
+   └──Filter ((WHERE + (Change column names to column identifiers + (Project names + Projection))))
+      │  Filter column: count() > 4000
+      └──Aggregating
+         │  Keys: k
+         │  Aggregates: count()
+         │  Skip merging: 0
+         │  HAVING pre-filter: count() > 4000
+         └──ReadFromMergeTree (default.plan_demo)
+               Read type: Default
+               Parts: 5 | Granules: 612
+               Output: k
+               Indexes:
+                 PrimaryKey
+                   Condition: true
+                   Parts: 5/5
+                   Granules: 612/612
+                 Ranges: 5

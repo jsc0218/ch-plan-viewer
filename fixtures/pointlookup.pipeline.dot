@@ -1,0 +1,11 @@
+digraph
+{
+  rankdir="LR";
+  { node [shape = rect]
+    n0[label="MergeTreeSelect(pool: ReadPoolInOrder, algorithm: InOrder)_0"];
+    n1[label="ExpressionTransform_1"];
+    n2[label="ExpressionTransform_2"];
+  }
+  n0 -> n1;
+  n1 -> n2;
+}

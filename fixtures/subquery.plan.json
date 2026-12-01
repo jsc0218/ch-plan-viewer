@@ -1,0 +1,312 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Expression",
+      "Node Id": "Expression_12",
+      "Description": "Project names",
+      "Expression": {
+        "Inputs": [
+          {
+            "Name": "__table1.c",
+            "Type": "UInt64"
+          },
+          {
+            "Name": "__table1.k",
+            "Type": "UInt32"
+          }
+        ],
+        "Actions": [
+          {
+            "Node Type": "INPUT",
+            "Result Type": "UInt64",
+            "Result Name": "__table1.c",
+            "Arguments": [0],
+            "Removed Arguments": [],
+            "Result": 0
+          },
+          {
+            "Node Type": "INPUT",
+            "Result Type": "UInt32",
+            "Result Name": "__table1.k",
+            "Arguments": [1],
+            "Removed Arguments": [],
+            "Result": 1
+          },
+          {
+            "Node Type": "ALIAS",
+            "Result Type": "UInt64",
+            "Result Name": "c",
+            "Arguments": [0],
+            "Removed Arguments": [0],
+            "Result": 2
+          },
+          {
+            "Node Type": "ALIAS",
+            "Result Type": "UInt32",
+            "Result Name": "k",
+            "Arguments": [1],
+            "Removed Arguments": [1],
+            "Result": 0
+          }
+        ],
+        "Outputs": [
+          {
+            "Name": "k",
+            "Type": "UInt32"
+          },
+          {
+            "Name": "c",
+            "Type": "UInt64"
+          }
+        ],
+        "Positions": [0, 2]
+      },
+      "Plans": [
+        {
+          "Node Type": "Limit",
+          "Node Id": "Limit_11",
+          "Description": "preliminary LIMIT",
+          "Limit": 5,
+          "Offset": 0,
+          "With Ties": false,
+          "Reads All Data": false,
+          "Plans": [
+            {
+              "Node Type": "Sorting",
+              "Node Id": "Sorting_10",
+              "Description": "Sorting for ORDER BY",
+              "Sort Description": [
+                {
+                  "Column": "__table1.c",
+                  "Ascending": false,
+                  "With Fill": false
+                }
+              ],
+              "Limit": 5,
+              "Plans": [
+                {
+                  "Node Type": "Expression",
+                  "Node Id": "Expression_17",
+                  "Description": "(Before ORDER BY + Projection)",
+                  "Expression": {
+                    "Inputs": [
+                      {
+                        "Name": "__table1.k",
+                        "Type": "UInt32"
+                      },
+                      {
+                        "Name": "__table1.c",
+                        "Type": "UInt64"
+                      }
+                    ],
+                    "Actions": [
+                      {
+                        "Node Type": "INPUT",
+                        "Result Type": "UInt32",
+                        "Result Name": "__table1.k",
+                        "Arguments": [0],
+                        "Removed Arguments": [0],
+                        "Result": 0
+                      },
+                      {
+                        "Node Type": "INPUT",
+                        "Result Type": "UInt64",
+                        "Result Name": "__table1.c",
+                        "Arguments": [1],
+                        "Removed Arguments": [1],
+                        "Result": 1
+                      }
+                    ],
+                    "Outputs": [
+                      {
+                        "Name": "__table1.c",
+                        "Type": "UInt64"
+                      },
+                      {
+                        "Name": "__table1.k",
+                        "Type": "UInt32"
+                      }
+                    ],
+                    "Positions": [1, 0]
+                  },
+                  "Plans": [
+                    {
+                      "Node Type": "Filter",
+                      "Node Id": "Filter_16",
+                      "Description": "(WHERE + (Change column names to column identifiers + (Project names + Projection)))",
+                      "Filter Column": "greater(__table1.c, 4000_UInt16)",
+                      "Removes Filter": true,
+                      "Expression": {
+                        "Inputs": [
+                          {
+                            "Name": "count()",
+                            "Type": "UInt64"
+                          },
+                          {
+                            "Name": "__table2.k",
+                            "Type": "UInt32"
+                          }
+                        ],
+                        "Actions": [
+                          {
+                            "Node Type": "INPUT",
+                            "Result Type": "UInt64",
+                            "Result Name": "count()",
+                            "Arguments": [0],
+                            "Removed Arguments": [],
+                            "Result": 0
+                          },
+                          {
+                            "Node Type": "INPUT",
+                            "Result Type": "UInt32",
+                            "Result Name": "__table2.k",
+                            "Arguments": [1],
+                            "Removed Arguments": [],
+                            "Result": 1
+                          },
+                          {
+                            "Node Type": "COLUMN",
+                            "Result Type": "UInt16",
+                            "Result Name": "4000_UInt16",
+                            "Column": "Const(UInt16)",
+                            "Arguments": [],
+                            "Removed Arguments": [],
+                            "Result": 2
+                          },
+                          {
+                            "Node Type": "ALIAS",
+                            "Result Type": "UInt64",
+                            "Result Name": "__table1.c",
+                            "Arguments": [0],
+                            "Removed Arguments": [],
+                            "Result": 3
+                          },
+                          {
+                            "Node Type": "ALIAS",
+                            "Result Type": "UInt32",
+                            "Result Name": "__table1.k",
+                            "Arguments": [1],
+                            "Removed Arguments": [1],
+                            "Result": 4
+                          },
+                          {
+                            "Node Type": "FUNCTION",
+                            "Result Type": "UInt8",
+                            "Result Name": "greater(__table1.c, 4000_UInt16)",
+                            "Function": "greater",
+                            "Compiled": false,
+                            "Arguments": [0, 2],
+                            "Removed Arguments": [0, 2],
+                            "Result": 1
+                          }
+                        ],
+                        "Outputs": [
+                          {
+                            "Name": "greater(__table1.c, 4000_UInt16)",
+                            "Type": "UInt8"
+                          },
+                          {
+                            "Name": "__table1.k",
+                            "Type": "UInt32"
+                          },
+                          {
+                            "Name": "__table1.c",
+                            "Type": "UInt64"
+                          }
+                        ],
+                        "Positions": [1, 4, 3]
+                      },
+                      "Plans": [
+                        {
+                          "Node Type": "Aggregating",
+                          "Node Id": "Aggregating_3",
+                          "Keys": ["__table2.k"],
+                          "Aggregates": [
+                            {
+                              "Name": "count()",
+                              "Function": {
+                                "Name": "count",
+                                "Argument Types": [],
+                                "Result Type": "UInt64"
+                              },
+                              "Arguments": []
+                            }
+                          ],
+                          "HAVING Pre-filter": {
+                            "Operator": ">",
+                            "Threshold": 4000
+                          },
+                          "Skip merging": false,
+                          "Plans": [
+                            {
+                              "Node Type": "Expression",
+                              "Node Id": "Expression_13",
+                              "Description": "(Before GROUP BY + Change column names to column identifiers)",
+                              "Expression": {
+                                "Inputs": [
+                                  {
+                                    "Name": "k",
+                                    "Type": "UInt32"
+                                  }
+                                ],
+                                "Actions": [
+                                  {
+                                    "Node Type": "INPUT",
+                                    "Result Type": "UInt32",
+                                    "Result Name": "k",
+                                    "Arguments": [0],
+                                    "Removed Arguments": [],
+                                    "Result": 0
+                                  },
+                                  {
+                                    "Node Type": "ALIAS",
+                                    "Result Type": "UInt32",
+                                    "Result Name": "__table2.k",
+                                    "Arguments": [0],
+                                    "Removed Arguments": [0],
+                                    "Result": 1
+                                  }
+                                ],
+                                "Outputs": [
+                                  {
+                                    "Name": "__table2.k",
+                                    "Type": "UInt32"
+                                  }
+                                ],
+                                "Positions": [1]
+                              },
+                              "Plans": [
+                                {
+                                  "Node Type": "ReadFromMergeTree",
+                                  "Node Id": "ReadFromMergeTree_0",
+                                  "Description": "default.plan_demo",
+                                  "Read Type": "Default",
+                                  "Parts": 5,
+                                  "Granules": 612,
+                                  "Indexes": [
+                                    {
+                                      "Type": "PrimaryKey",
+                                      "Condition": "true",
+                                      "Initial Parts": 5,
+                                      "Selected Parts": 5,
+                                      "Initial Granules": 612,
+                                      "Selected Granules": 612
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

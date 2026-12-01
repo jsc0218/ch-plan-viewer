@@ -1,0 +1,681 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Expression",
+      "Node Id": "Expression_14",
+      "Description": "Project names",
+      "Expression": {
+        "Inputs": [
+          {
+            "Name": "__table1.s",
+            "Type": "Float64"
+          },
+          {
+            "Name": "__table3.name",
+            "Type": "String"
+          }
+        ],
+        "Actions": [
+          {
+            "Node Type": "INPUT",
+            "Result Type": "Float64",
+            "Result Name": "__table1.s",
+            "Arguments": [0],
+            "Removed Arguments": [],
+            "Result": 0
+          },
+          {
+            "Node Type": "INPUT",
+            "Result Type": "String",
+            "Result Name": "__table3.name",
+            "Arguments": [1],
+            "Removed Arguments": [],
+            "Result": 1
+          },
+          {
+            "Node Type": "ALIAS",
+            "Result Type": "Float64",
+            "Result Name": "s",
+            "Arguments": [0],
+            "Removed Arguments": [0],
+            "Result": 2
+          },
+          {
+            "Node Type": "ALIAS",
+            "Result Type": "String",
+            "Result Name": "name",
+            "Arguments": [1],
+            "Removed Arguments": [1],
+            "Result": 0
+          }
+        ],
+        "Outputs": [
+          {
+            "Name": "name",
+            "Type": "String"
+          },
+          {
+            "Name": "s",
+            "Type": "Float64"
+          }
+        ],
+        "Positions": [0, 2]
+      },
+      "Plans": [
+        {
+          "Node Type": "Expression",
+          "Node Id": "Expression_26",
+          "Description": "Computed after the LIMIT",
+          "Expression": {
+            "Inputs": [
+              {
+                "Name": "__table1.s",
+                "Type": "Float64"
+              },
+              {
+                "Name": "name",
+                "Type": "String"
+              }
+            ],
+            "Actions": [
+              {
+                "Node Type": "INPUT",
+                "Result Type": "Float64",
+                "Result Name": "__table1.s",
+                "Arguments": [0],
+                "Removed Arguments": [0],
+                "Result": 0
+              },
+              {
+                "Node Type": "INPUT",
+                "Result Type": "String",
+                "Result Name": "name",
+                "Arguments": [1],
+                "Removed Arguments": [],
+                "Result": 1
+              },
+              {
+                "Node Type": "ALIAS",
+                "Result Type": "String",
+                "Result Name": "__table3.name",
+                "Arguments": [1],
+                "Removed Arguments": [1],
+                "Result": 2
+              }
+            ],
+            "Outputs": [
+              {
+                "Name": "__table1.s",
+                "Type": "Float64"
+              },
+              {
+                "Name": "__table3.name",
+                "Type": "String"
+              }
+            ],
+            "Positions": [0, 2]
+          },
+          "Plans": [
+            {
+              "Node Type": "JoinLazyColumnsStep",
+              "Node Id": "JoinLazyColumnsStep_25",
+              "Plans": [
+                {
+                  "Node Type": "Limit",
+                  "Node Id": "Limit_13",
+                  "Description": "preliminary LIMIT",
+                  "Limit": 3,
+                  "Offset": 0,
+                  "With Ties": false,
+                  "Reads All Data": false,
+                  "Plans": [
+                    {
+                      "Node Type": "Sorting",
+                      "Node Id": "Sorting_12",
+                      "Description": "Sorting for ORDER BY",
+                      "Sort Description": [
+                        {
+                          "Column": "__table1.s",
+                          "Ascending": false,
+                          "With Fill": false
+                        }
+                      ],
+                      "Limit": 3,
+                      "Plans": [
+                        {
+                          "Node Type": "Expression",
+                          "Node Id": "Expression_24",
+                          "Description": "Columns crossing the LIMIT",
+                          "Expression": {
+                            "Inputs": [
+                              {
+                                "Name": "__table1.s",
+                                "Type": "Float64"
+                              },
+                              {
+                                "Name": "__global_row_index_0",
+                                "Type": "UInt64"
+                              }
+                            ],
+                            "Actions": [
+                              {
+                                "Node Type": "INPUT",
+                                "Result Type": "Float64",
+                                "Result Name": "__table1.s",
+                                "Arguments": [0],
+                                "Removed Arguments": [0],
+                                "Result": 0
+                              },
+                              {
+                                "Node Type": "INPUT",
+                                "Result Type": "UInt64",
+                                "Result Name": "__global_row_index_0",
+                                "Arguments": [1],
+                                "Removed Arguments": [1],
+                                "Result": 1
+                              }
+                            ],
+                            "Outputs": [
+                              {
+                                "Name": "__table1.s",
+                                "Type": "Float64"
+                              },
+                              {
+                                "Name": "__global_row_index_0",
+                                "Type": "UInt64"
+                              }
+                            ],
+                            "Positions": [0, 1]
+                          },
+                          "Plans": [
+                            {
+                              "Node Type": "Expression",
+                              "Node Id": "Expression_18",
+                              "Description": "(Before ORDER BY + Projection)",
+                              "Expression": {
+                                "Inputs": [
+                                  {
+                                    "Name": "__table1.s",
+                                    "Type": "Float64"
+                                  }
+                                ],
+                                "Actions": [
+                                  {
+                                    "Node Type": "INPUT",
+                                    "Result Type": "Float64",
+                                    "Result Name": "__table1.s",
+                                    "Arguments": [0],
+                                    "Removed Arguments": [0],
+                                    "Result": 0
+                                  }
+                                ],
+                                "Outputs": [
+                                  {
+                                    "Name": "__table1.s",
+                                    "Type": "Float64"
+                                  }
+                                ],
+                                "Positions": [0]
+                              },
+                              "Plans": [
+                                {
+                                  "Node Type": "Expression",
+                                  "Node Id": "Expression_30",
+                                  "Description": "Post Join Actions",
+                                  "Expression": {
+                                    "Inputs": [
+                                      {
+                                        "Name": "__table1.s",
+                                        "Type": "Float64"
+                                      },
+                                      {
+                                        "Name": "__global_row_index_0",
+                                        "Type": "UInt64"
+                                      }
+                                    ],
+                                    "Actions": [
+                                      {
+                                        "Node Type": "INPUT",
+                                        "Result Type": "Float64",
+                                        "Result Name": "__table1.s",
+                                        "Arguments": [0],
+                                        "Removed Arguments": [0],
+                                        "Result": 0
+                                      },
+                                      {
+                                        "Node Type": "INPUT",
+                                        "Result Type": "UInt64",
+                                        "Result Name": "__global_row_index_0",
+                                        "Arguments": [1],
+                                        "Removed Arguments": [1],
+                                        "Result": 1
+                                      }
+                                    ],
+                                    "Outputs": [
+                                      {
+                                        "Name": "__table1.s",
+                                        "Type": "Float64"
+                                      },
+                                      {
+                                        "Name": "__global_row_index_0",
+                                        "Type": "UInt64"
+                                      }
+                                    ],
+                                    "Positions": [0, 1]
+                                  },
+                                  "Plans": [
+                                    {
+                                      "Node Type": "Join",
+                                      "Node Id": "Join_29",
+                                      "Description": "JOIN FillRightFirst",
+                                      "Type": "INNER",
+                                      "Strictness": "ALL",
+                                      "Algorithm": "SpillingHashJoin(HashJoin)",
+                                      "Clauses": "[(__table3.k) = (__table1.k)]",
+                                      "Plans": [
+                                        {
+                                          "Node Type": "Expression",
+                                          "Node Id": "Expression_27",
+                                          "Description": "Left Pre Join Actions",
+                                          "Expression": {
+                                            "Inputs": [
+                                              {
+                                                "Name": "__table3.k",
+                                                "Type": "UInt32"
+                                              },
+                                              {
+                                                "Name": "__global_row_index_0",
+                                                "Type": "UInt64"
+                                              }
+                                            ],
+                                            "Actions": [
+                                              {
+                                                "Node Type": "INPUT",
+                                                "Result Type": "UInt32",
+                                                "Result Name": "__table3.k",
+                                                "Arguments": [0],
+                                                "Removed Arguments": [0],
+                                                "Result": 0
+                                              },
+                                              {
+                                                "Node Type": "INPUT",
+                                                "Result Type": "UInt64",
+                                                "Result Name": "__global_row_index_0",
+                                                "Arguments": [1],
+                                                "Removed Arguments": [1],
+                                                "Result": 1
+                                              }
+                                            ],
+                                            "Outputs": [
+                                              {
+                                                "Name": "__table3.k",
+                                                "Type": "UInt32"
+                                              },
+                                              {
+                                                "Name": "__global_row_index_0",
+                                                "Type": "UInt64"
+                                              }
+                                            ],
+                                            "Positions": [0, 1]
+                                          },
+                                          "Plans": [
+                                            {
+                                              "Node Type": "Expression",
+                                              "Node Id": "Expression_23",
+                                              "Description": "Change column names to column identifiers",
+                                              "Expression": {
+                                                "Inputs": [
+                                                  {
+                                                    "Name": "_part_offset",
+                                                    "Type": "UInt64"
+                                                  },
+                                                  {
+                                                    "Name": "_part_starting_offset",
+                                                    "Type": "UInt64"
+                                                  },
+                                                  {
+                                                    "Name": "k",
+                                                    "Type": "UInt32"
+                                                  }
+                                                ],
+                                                "Actions": [
+                                                  {
+                                                    "Node Type": "INPUT",
+                                                    "Result Type": "UInt64",
+                                                    "Result Name": "_part_offset",
+                                                    "Arguments": [0],
+                                                    "Removed Arguments": [],
+                                                    "Result": 0
+                                                  },
+                                                  {
+                                                    "Node Type": "INPUT",
+                                                    "Result Type": "UInt64",
+                                                    "Result Name": "_part_starting_offset",
+                                                    "Arguments": [1],
+                                                    "Removed Arguments": [],
+                                                    "Result": 1
+                                                  },
+                                                  {
+                                                    "Node Type": "INPUT",
+                                                    "Result Type": "UInt32",
+                                                    "Result Name": "k",
+                                                    "Arguments": [2],
+                                                    "Removed Arguments": [],
+                                                    "Result": 2
+                                                  },
+                                                  {
+                                                    "Node Type": "FUNCTION",
+                                                    "Result Type": "UInt64",
+                                                    "Result Name": "plus(_part_starting_offset, _part_offset)",
+                                                    "Function": "plus",
+                                                    "Compiled": false,
+                                                    "Arguments": [1, 0],
+                                                    "Removed Arguments": [1, 0],
+                                                    "Result": 3
+                                                  },
+                                                  {
+                                                    "Node Type": "ALIAS",
+                                                    "Result Type": "UInt32",
+                                                    "Result Name": "__table3.k",
+                                                    "Arguments": [2],
+                                                    "Removed Arguments": [2],
+                                                    "Result": 0
+                                                  },
+                                                  {
+                                                    "Node Type": "ALIAS",
+                                                    "Result Type": "UInt64",
+                                                    "Result Name": "__global_row_index_0",
+                                                    "Arguments": [3],
+                                                    "Removed Arguments": [3],
+                                                    "Result": 2
+                                                  }
+                                                ],
+                                                "Outputs": [
+                                                  {
+                                                    "Name": "__table3.k",
+                                                    "Type": "UInt32"
+                                                  },
+                                                  {
+                                                    "Name": "__global_row_index_0",
+                                                    "Type": "UInt64"
+                                                  }
+                                                ],
+                                                "Positions": [0, 2]
+                                              },
+                                              "Plans": [
+                                                {
+                                                  "Node Type": "ReadFromMergeTree",
+                                                  "Node Id": "ReadFromMergeTree_7",
+                                                  "Description": "default.dim",
+                                                  "Read Type": "Default",
+                                                  "Parts": 1,
+                                                  "Granules": 1,
+                                                  "Indexes": [
+                                                    {
+                                                      "Type": "PrimaryKey",
+                                                      "Condition": "true",
+                                                      "Initial Parts": 1,
+                                                      "Selected Parts": 1,
+                                                      "Initial Granules": 1,
+                                                      "Selected Granules": 1
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "Node Type": "Expression",
+                                          "Node Id": "Expression_28",
+                                          "Description": "Right Pre Join Actions",
+                                          "Expression": {
+                                            "Inputs": [
+                                              {
+                                                "Name": "__table1.k",
+                                                "Type": "UInt32"
+                                              },
+                                              {
+                                                "Name": "__table1.s",
+                                                "Type": "Float64"
+                                              }
+                                            ],
+                                            "Actions": [
+                                              {
+                                                "Node Type": "INPUT",
+                                                "Result Type": "UInt32",
+                                                "Result Name": "__table1.k",
+                                                "Arguments": [0],
+                                                "Removed Arguments": [0],
+                                                "Result": 0
+                                              },
+                                              {
+                                                "Node Type": "INPUT",
+                                                "Result Type": "Float64",
+                                                "Result Name": "__table1.s",
+                                                "Arguments": [1],
+                                                "Removed Arguments": [1],
+                                                "Result": 1
+                                              }
+                                            ],
+                                            "Outputs": [
+                                              {
+                                                "Name": "__table1.k",
+                                                "Type": "UInt32"
+                                              },
+                                              {
+                                                "Name": "__table1.s",
+                                                "Type": "Float64"
+                                              }
+                                            ],
+                                            "Positions": [0, 1]
+                                          },
+                                          "Plans": [
+                                            {
+                                              "Node Type": "Expression",
+                                              "Node Id": "Expression_17",
+                                              "Description": "(Change column names to column identifiers + (Project names + Projection))",
+                                              "Expression": {
+                                                "Inputs": [
+                                                  {
+                                                    "Name": "sum(__table2.v)",
+                                                    "Type": "Float64"
+                                                  },
+                                                  {
+                                                    "Name": "__table2.k",
+                                                    "Type": "UInt32"
+                                                  }
+                                                ],
+                                                "Actions": [
+                                                  {
+                                                    "Node Type": "INPUT",
+                                                    "Result Type": "Float64",
+                                                    "Result Name": "sum(__table2.v)",
+                                                    "Arguments": [0],
+                                                    "Removed Arguments": [],
+                                                    "Result": 0
+                                                  },
+                                                  {
+                                                    "Node Type": "INPUT",
+                                                    "Result Type": "UInt32",
+                                                    "Result Name": "__table2.k",
+                                                    "Arguments": [1],
+                                                    "Removed Arguments": [],
+                                                    "Result": 1
+                                                  },
+                                                  {
+                                                    "Node Type": "ALIAS",
+                                                    "Result Type": "Float64",
+                                                    "Result Name": "s",
+                                                    "Arguments": [0],
+                                                    "Removed Arguments": [0],
+                                                    "Result": 2
+                                                  },
+                                                  {
+                                                    "Node Type": "ALIAS",
+                                                    "Result Type": "UInt32",
+                                                    "Result Name": "k",
+                                                    "Arguments": [1],
+                                                    "Removed Arguments": [1],
+                                                    "Result": 0
+                                                  },
+                                                  {
+                                                    "Node Type": "ALIAS",
+                                                    "Result Type": "Float64",
+                                                    "Result Name": "__table1.s",
+                                                    "Arguments": [2],
+                                                    "Removed Arguments": [2],
+                                                    "Result": 1
+                                                  },
+                                                  {
+                                                    "Node Type": "ALIAS",
+                                                    "Result Type": "UInt32",
+                                                    "Result Name": "__table1.k",
+                                                    "Arguments": [0],
+                                                    "Removed Arguments": [0],
+                                                    "Result": 2
+                                                  }
+                                                ],
+                                                "Outputs": [
+                                                  {
+                                                    "Name": "__table1.k",
+                                                    "Type": "UInt32"
+                                                  },
+                                                  {
+                                                    "Name": "__table1.s",
+                                                    "Type": "Float64"
+                                                  }
+                                                ],
+                                                "Positions": [2, 1]
+                                              },
+                                              "Plans": [
+                                                {
+                                                  "Node Type": "Aggregating",
+                                                  "Node Id": "Aggregating_3",
+                                                  "Keys": ["__table2.k"],
+                                                  "Aggregates": [
+                                                    {
+                                                      "Name": "sum(__table2.v)",
+                                                      "Function": {
+                                                        "Name": "sum",
+                                                        "Argument Types": ["Float64"],
+                                                        "Result Type": "Float64"
+                                                      },
+                                                      "Arguments": ["__table2.v"]
+                                                    }
+                                                  ],
+                                                  "Skip merging": false,
+                                                  "Plans": [
+                                                    {
+                                                      "Node Type": "Expression",
+                                                      "Node Id": "Expression_15",
+                                                      "Description": "(Before GROUP BY + Change column names to column identifiers)",
+                                                      "Expression": {
+                                                        "Inputs": [
+                                                          {
+                                                            "Name": "k",
+                                                            "Type": "UInt32"
+                                                          },
+                                                          {
+                                                            "Name": "v",
+                                                            "Type": "Float64"
+                                                          }
+                                                        ],
+                                                        "Actions": [
+                                                          {
+                                                            "Node Type": "INPUT",
+                                                            "Result Type": "UInt32",
+                                                            "Result Name": "k",
+                                                            "Arguments": [0],
+                                                            "Removed Arguments": [],
+                                                            "Result": 0
+                                                          },
+                                                          {
+                                                            "Node Type": "INPUT",
+                                                            "Result Type": "Float64",
+                                                            "Result Name": "v",
+                                                            "Arguments": [1],
+                                                            "Removed Arguments": [],
+                                                            "Result": 1
+                                                          },
+                                                          {
+                                                            "Node Type": "ALIAS",
+                                                            "Result Type": "UInt32",
+                                                            "Result Name": "__table2.k",
+                                                            "Arguments": [0],
+                                                            "Removed Arguments": [0],
+                                                            "Result": 2
+                                                          },
+                                                          {
+                                                            "Node Type": "ALIAS",
+                                                            "Result Type": "Float64",
+                                                            "Result Name": "__table2.v",
+                                                            "Arguments": [1],
+                                                            "Removed Arguments": [1],
+                                                            "Result": 0
+                                                          }
+                                                        ],
+                                                        "Outputs": [
+                                                          {
+                                                            "Name": "__table2.k",
+                                                            "Type": "UInt32"
+                                                          },
+                                                          {
+                                                            "Name": "__table2.v",
+                                                            "Type": "Float64"
+                                                          }
+                                                        ],
+                                                        "Positions": [2, 0]
+                                                      },
+                                                      "Plans": [
+                                                        {
+                                                          "Node Type": "ReadFromMergeTree",
+                                                          "Node Id": "ReadFromMergeTree_0",
+                                                          "Description": "default.plan_demo",
+                                                          "Read Type": "Default",
+                                                          "Parts": 5,
+                                                          "Granules": 612,
+                                                          "Indexes": [
+                                                            {
+                                                              "Type": "PrimaryKey",
+                                                              "Condition": "true",
+                                                              "Initial Parts": 5,
+                                                              "Selected Parts": 5,
+                                                              "Initial Granules": 612,
+                                                              "Selected Granules": 612
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "LazilyReadFromMergeTree",
+                  "Node Id": "LazilyReadFromMergeTree_21",
+                  "Lazily read columns": ["name"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

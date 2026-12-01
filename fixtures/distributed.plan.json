@@ -1,0 +1,436 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Expression",
+      "Node Id": "Expression_35",
+      "Description": "(Project names + Projection)",
+      "Expression": {
+        "Inputs": [
+          {
+            "Name": "count()",
+            "Type": "UInt64"
+          },
+          {
+            "Name": "sum(__table1.v)",
+            "Type": "Float64"
+          }
+        ],
+        "Actions": [
+          {
+            "Node Type": "INPUT",
+            "Result Type": "UInt64",
+            "Result Name": "count()",
+            "Arguments": [0],
+            "Removed Arguments": [0],
+            "Result": 0
+          },
+          {
+            "Node Type": "INPUT",
+            "Result Type": "Float64",
+            "Result Name": "sum(__table1.v)",
+            "Arguments": [1],
+            "Removed Arguments": [],
+            "Result": 1
+          },
+          {
+            "Node Type": "ALIAS",
+            "Result Type": "Float64",
+            "Result Name": "sum(v)",
+            "Arguments": [1],
+            "Removed Arguments": [1],
+            "Result": 2
+          }
+        ],
+        "Outputs": [
+          {
+            "Name": "count()",
+            "Type": "UInt64"
+          },
+          {
+            "Name": "sum(v)",
+            "Type": "Float64"
+          }
+        ],
+        "Positions": [0, 2]
+      },
+      "Plans": [
+        {
+          "Node Type": "MergingAggregated",
+          "Node Id": "MergingAggregated_30",
+          "Keys": [],
+          "Aggregates": [
+            {
+              "Name": "count()",
+              "Function": {
+                "Name": "count",
+                "Argument Types": [],
+                "Result Type": "UInt64"
+              },
+              "Arguments": []
+            },
+            {
+              "Name": "sum(__table1.v)",
+              "Function": {
+                "Name": "sum",
+                "Argument Types": ["Float64"],
+                "Result Type": "Float64"
+              },
+              "Arguments": ["__table1.v"]
+            }
+          ],
+          "Mode": "memory-efficient",
+          "Plans": [
+            {
+              "Node Type": "Union",
+              "Node Id": "Union_24",
+              "Plans": [
+                {
+                  "Node Type": "Aggregating",
+                  "Node Id": "Aggregating_18",
+                  "Keys": [],
+                  "Aggregates": [
+                    {
+                      "Name": "count()",
+                      "Function": {
+                        "Name": "count",
+                        "Argument Types": [],
+                        "Result Type": "UInt64"
+                      },
+                      "Arguments": []
+                    },
+                    {
+                      "Name": "sum(__table1.v)",
+                      "Function": {
+                        "Name": "sum",
+                        "Argument Types": ["Float64"],
+                        "Result Type": "Float64"
+                      },
+                      "Arguments": ["__table1.v"]
+                    }
+                  ],
+                  "Skip merging": false,
+                  "Plans": [
+                    {
+                      "Node Type": "Expression",
+                      "Node Id": "Expression_17",
+                      "Description": "Before GROUP BY",
+                      "Expression": {
+                        "Inputs": [
+                          {
+                            "Name": "__table1.v",
+                            "Type": "Float64"
+                          }
+                        ],
+                        "Actions": [
+                          {
+                            "Node Type": "INPUT",
+                            "Result Type": "Float64",
+                            "Result Name": "__table1.v",
+                            "Arguments": [0],
+                            "Removed Arguments": [0],
+                            "Result": 0
+                          }
+                        ],
+                        "Outputs": [
+                          {
+                            "Name": "__table1.v",
+                            "Type": "Float64"
+                          }
+                        ],
+                        "Positions": [0]
+                      },
+                      "Plans": [
+                        {
+                          "Node Type": "Expression",
+                          "Node Id": "Expression_36",
+                          "Description": "(WHERE + Change column names to column identifiers)",
+                          "Expression": {
+                            "Inputs": [
+                              {
+                                "Name": "v",
+                                "Type": "Float64"
+                              }
+                            ],
+                            "Actions": [
+                              {
+                                "Node Type": "INPUT",
+                                "Result Type": "Float64",
+                                "Result Name": "v",
+                                "Arguments": [0],
+                                "Removed Arguments": [],
+                                "Result": 0
+                              },
+                              {
+                                "Node Type": "ALIAS",
+                                "Result Type": "Float64",
+                                "Result Name": "__table1.v",
+                                "Arguments": [0],
+                                "Removed Arguments": [0],
+                                "Result": 1
+                              }
+                            ],
+                            "Outputs": [
+                              {
+                                "Name": "__table1.v",
+                                "Type": "Float64"
+                              }
+                            ],
+                            "Positions": [1]
+                          },
+                          "Plans": [
+                            {
+                              "Node Type": "ReadFromMergeTree",
+                              "Node Id": "ReadFromMergeTree_14",
+                              "Description": "default.dist_local",
+                              "Read Type": "Default",
+                              "Parts": 1,
+                              "Granules": 7,
+                              "Prewhere info": {
+                                "Need filter": true,
+                                "Prewhere filter": {
+                                  "Prewhere filter column": "less(__table1.id, 50000_UInt16)",
+                                  "Prewhere filter remove filter column": true,
+                                  "Prewhere filter expression": {
+                                    "Inputs": [
+                                      {
+                                        "Name": "id",
+                                        "Type": "UInt64"
+                                      }
+                                    ],
+                                    "Actions": [
+                                      {
+                                        "Node Type": "INPUT",
+                                        "Result Type": "UInt64",
+                                        "Result Name": "id",
+                                        "Arguments": [0],
+                                        "Removed Arguments": [],
+                                        "Result": 0
+                                      },
+                                      {
+                                        "Node Type": "COLUMN",
+                                        "Result Type": "UInt16",
+                                        "Result Name": "50000_UInt16",
+                                        "Column": "Const(UInt16)",
+                                        "Arguments": [],
+                                        "Removed Arguments": [],
+                                        "Result": 1
+                                      },
+                                      {
+                                        "Node Type": "FUNCTION",
+                                        "Result Type": "UInt8",
+                                        "Result Name": "less(__table1.id, 50000_UInt16)",
+                                        "Function": "less",
+                                        "Compiled": false,
+                                        "Arguments": [0, 1],
+                                        "Removed Arguments": [0, 1],
+                                        "Result": 2
+                                      }
+                                    ],
+                                    "Outputs": [
+                                      {
+                                        "Name": "less(__table1.id, 50000_UInt16)",
+                                        "Type": "UInt8"
+                                      }
+                                    ],
+                                    "Positions": [2]
+                                  }
+                                }
+                              },
+                              "Indexes": [
+                                {
+                                  "Type": "PrimaryKey",
+                                  "Keys": ["id"],
+                                  "Condition": "(id in (-Inf, 49999])",
+                                  "Search Algorithm": "binary search",
+                                  "Initial Parts": 1,
+                                  "Selected Parts": 1,
+                                  "Initial Granules": 12,
+                                  "Selected Granules": 7
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "Aggregating",
+                  "Node Id": "Aggregating_23",
+                  "Keys": [],
+                  "Aggregates": [
+                    {
+                      "Name": "count()",
+                      "Function": {
+                        "Name": "count",
+                        "Argument Types": [],
+                        "Result Type": "UInt64"
+                      },
+                      "Arguments": []
+                    },
+                    {
+                      "Name": "sum(__table1.v)",
+                      "Function": {
+                        "Name": "sum",
+                        "Argument Types": ["Float64"],
+                        "Result Type": "Float64"
+                      },
+                      "Arguments": ["__table1.v"]
+                    }
+                  ],
+                  "Skip merging": false,
+                  "Plans": [
+                    {
+                      "Node Type": "Expression",
+                      "Node Id": "Expression_22",
+                      "Description": "Before GROUP BY",
+                      "Expression": {
+                        "Inputs": [
+                          {
+                            "Name": "__table1.v",
+                            "Type": "Float64"
+                          }
+                        ],
+                        "Actions": [
+                          {
+                            "Node Type": "INPUT",
+                            "Result Type": "Float64",
+                            "Result Name": "__table1.v",
+                            "Arguments": [0],
+                            "Removed Arguments": [0],
+                            "Result": 0
+                          }
+                        ],
+                        "Outputs": [
+                          {
+                            "Name": "__table1.v",
+                            "Type": "Float64"
+                          }
+                        ],
+                        "Positions": [0]
+                      },
+                      "Plans": [
+                        {
+                          "Node Type": "Expression",
+                          "Node Id": "Expression_37",
+                          "Description": "(WHERE + Change column names to column identifiers)",
+                          "Expression": {
+                            "Inputs": [
+                              {
+                                "Name": "v",
+                                "Type": "Float64"
+                              }
+                            ],
+                            "Actions": [
+                              {
+                                "Node Type": "INPUT",
+                                "Result Type": "Float64",
+                                "Result Name": "v",
+                                "Arguments": [0],
+                                "Removed Arguments": [],
+                                "Result": 0
+                              },
+                              {
+                                "Node Type": "ALIAS",
+                                "Result Type": "Float64",
+                                "Result Name": "__table1.v",
+                                "Arguments": [0],
+                                "Removed Arguments": [0],
+                                "Result": 1
+                              }
+                            ],
+                            "Outputs": [
+                              {
+                                "Name": "__table1.v",
+                                "Type": "Float64"
+                              }
+                            ],
+                            "Positions": [1]
+                          },
+                          "Plans": [
+                            {
+                              "Node Type": "ReadFromMergeTree",
+                              "Node Id": "ReadFromMergeTree_19",
+                              "Description": "default.dist_local",
+                              "Read Type": "Default",
+                              "Parts": 1,
+                              "Granules": 7,
+                              "Prewhere info": {
+                                "Need filter": true,
+                                "Prewhere filter": {
+                                  "Prewhere filter column": "less(__table1.id, 50000_UInt16)",
+                                  "Prewhere filter remove filter column": true,
+                                  "Prewhere filter expression": {
+                                    "Inputs": [
+                                      {
+                                        "Name": "id",
+                                        "Type": "UInt64"
+                                      }
+                                    ],
+                                    "Actions": [
+                                      {
+                                        "Node Type": "INPUT",
+                                        "Result Type": "UInt64",
+                                        "Result Name": "id",
+                                        "Arguments": [0],
+                                        "Removed Arguments": [],
+                                        "Result": 0
+                                      },
+                                      {
+                                        "Node Type": "COLUMN",
+                                        "Result Type": "UInt16",
+                                        "Result Name": "50000_UInt16",
+                                        "Column": "Const(UInt16)",
+                                        "Arguments": [],
+                                        "Removed Arguments": [],
+                                        "Result": 1
+                                      },
+                                      {
+                                        "Node Type": "FUNCTION",
+                                        "Result Type": "UInt8",
+                                        "Result Name": "less(__table1.id, 50000_UInt16)",
+                                        "Function": "less",
+                                        "Compiled": false,
+                                        "Arguments": [0, 1],
+                                        "Removed Arguments": [0, 1],
+                                        "Result": 2
+                                      }
+                                    ],
+                                    "Outputs": [
+                                      {
+                                        "Name": "less(__table1.id, 50000_UInt16)",
+                                        "Type": "UInt8"
+                                      }
+                                    ],
+                                    "Positions": [2]
+                                  }
+                                }
+                              },
+                              "Indexes": [
+                                {
+                                  "Type": "PrimaryKey",
+                                  "Keys": ["id"],
+                                  "Condition": "(id in (-Inf, 49999])",
+                                  "Search Algorithm": "binary search",
+                                  "Initial Parts": 1,
+                                  "Selected Parts": 1,
+                                  "Initial Granules": 12,
+                                  "Selected Granules": 7
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

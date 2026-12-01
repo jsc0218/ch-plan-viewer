@@ -1,0 +1,28 @@
+Output: k
+
+Union
+├──ReadFromMergeTree (default.plan_demo)
+│     Read type: Default
+│     Parts: 1 | Granules: 1
+│     Output: k
+│     Prewhere filter
+│     Prewhere filter column:  id < 1000
+│     Indexes:
+│       PrimaryKey
+│         Keys:
+│           id
+│         Condition: (id in (-Inf, 999])
+│         Parts: 1/5
+│         Granules: 1/612
+│         Search Algorithm: binary search
+│       Ranges: 1
+└──ReadFromMergeTree (default.dim)
+      Read type: Default
+      Parts: 1 | Granules: 1
+      Output: k
+      Indexes:
+        PrimaryKey
+          Condition: true
+          Parts: 1/1
+          Granules: 1/1
+        Ranges: 1

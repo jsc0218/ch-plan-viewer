@@ -1,0 +1,16 @@
+Output: b, sum(c)
+
+Aggregating
+│  Keys: b
+│  Aggregates: sum(c)
+│  Skip merging: 0
+└──ReadFromMergeTree (p_b)
+      Read type: Default
+      Parts: 2 | Granules: 2
+      Output: b, sum(c)
+      Indexes:
+        PrimaryKey
+          Condition: true
+          Parts: 2/2
+          Granules: 2/2
+        Ranges: 2

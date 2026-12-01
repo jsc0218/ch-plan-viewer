@@ -1,0 +1,45 @@
+Output: count(), sum(v)
+
+MergingAggregated
+│  Keys:
+│  Aggregates: count(), sum(v)
+│  Mode: memory-efficient
+└──Union
+   ├──Aggregating
+   │  │  Keys:
+   │  │  Aggregates: count(), sum(v)
+   │  │  Skip merging: 0
+   │  └──ReadFromMergeTree (default.dist_local)
+   │        Read type: Default
+   │        Parts: 1 | Granules: 7
+   │        Output: v
+   │        Prewhere filter
+   │        Prewhere filter column:  id < 50000
+   │        Indexes:
+   │          PrimaryKey
+   │            Keys:
+   │              id
+   │            Condition: (id in (-Inf, 49999])
+   │            Parts: 1/1
+   │            Granules: 7/12
+   │            Search Algorithm: binary search
+   │          Ranges: 1
+   └──Aggregating
+      │  Keys:
+      │  Aggregates: count(), sum(v)
+      │  Skip merging: 0
+      └──ReadFromMergeTree (default.dist_local)
+            Read type: Default
+            Parts: 1 | Granules: 7
+            Output: v
+            Prewhere filter
+            Prewhere filter column:  id < 50000
+            Indexes:
+              PrimaryKey
+                Keys:
+                  id
+                Condition: (id in (-Inf, 49999])
+                Parts: 1/1
+                Granules: 7/12
+                Search Algorithm: binary search
+              Ranges: 1

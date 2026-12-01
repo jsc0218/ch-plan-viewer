@@ -1,0 +1,168 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Expression",
+      "Node Id": "Expression_7",
+      "Description": "(Project names + Projection)",
+      "Expression": {
+        "Inputs": [
+          {
+            "Name": "sum(__table1.c)",
+            "Type": "Float64"
+          },
+          {
+            "Name": "__table1.b",
+            "Type": "UInt32"
+          }
+        ],
+        "Actions": [
+          {
+            "Node Type": "INPUT",
+            "Result Type": "Float64",
+            "Result Name": "sum(__table1.c)",
+            "Arguments": [0],
+            "Removed Arguments": [],
+            "Result": 0
+          },
+          {
+            "Node Type": "INPUT",
+            "Result Type": "UInt32",
+            "Result Name": "__table1.b",
+            "Arguments": [1],
+            "Removed Arguments": [],
+            "Result": 1
+          },
+          {
+            "Node Type": "ALIAS",
+            "Result Type": "Float64",
+            "Result Name": "sum(c)",
+            "Arguments": [0],
+            "Removed Arguments": [0],
+            "Result": 2
+          },
+          {
+            "Node Type": "ALIAS",
+            "Result Type": "UInt32",
+            "Result Name": "b",
+            "Arguments": [1],
+            "Removed Arguments": [1],
+            "Result": 0
+          }
+        ],
+        "Outputs": [
+          {
+            "Name": "b",
+            "Type": "UInt32"
+          },
+          {
+            "Name": "sum(c)",
+            "Type": "Float64"
+          }
+        ],
+        "Positions": [0, 2]
+      },
+      "Plans": [
+        {
+          "Node Type": "Aggregating",
+          "Node Id": "Aggregating_3",
+          "Keys": ["__table1.b"],
+          "Aggregates": [
+            {
+              "Name": "sum(__table1.c)",
+              "Function": {
+                "Name": "sum",
+                "Argument Types": ["Float64"],
+                "Result Type": "Float64"
+              },
+              "Arguments": ["__table1.c"]
+            }
+          ],
+          "Skip merging": false,
+          "Plans": [
+            {
+              "Node Type": "Expression",
+              "Node Id": "Expression_9",
+              "Expression": {
+                "Inputs": [
+                  {
+                    "Name": "b",
+                    "Type": "UInt32"
+                  },
+                  {
+                    "Name": "sum(c)",
+                    "Type": "AggregateFunction(sum, Float64)"
+                  }
+                ],
+                "Actions": [
+                  {
+                    "Node Type": "INPUT",
+                    "Result Type": "UInt32",
+                    "Result Name": "b",
+                    "Arguments": [0],
+                    "Removed Arguments": [],
+                    "Result": 0
+                  },
+                  {
+                    "Node Type": "INPUT",
+                    "Result Type": "AggregateFunction(sum, Float64)",
+                    "Result Name": "sum(c)",
+                    "Arguments": [1],
+                    "Removed Arguments": [],
+                    "Result": 1
+                  },
+                  {
+                    "Node Type": "ALIAS",
+                    "Result Type": "UInt32",
+                    "Result Name": "__table1.b",
+                    "Arguments": [0],
+                    "Removed Arguments": [0],
+                    "Result": 2
+                  },
+                  {
+                    "Node Type": "ALIAS",
+                    "Result Type": "AggregateFunction(sum, Float64)",
+                    "Result Name": "sum(__table1.c)",
+                    "Arguments": [1],
+                    "Removed Arguments": [1],
+                    "Result": 0
+                  }
+                ],
+                "Outputs": [
+                  {
+                    "Name": "__table1.b",
+                    "Type": "UInt32"
+                  },
+                  {
+                    "Name": "sum(__table1.c)",
+                    "Type": "AggregateFunction(sum, Float64)"
+                  }
+                ],
+                "Positions": [2, 0]
+              },
+              "Plans": [
+                {
+                  "Node Type": "ReadFromMergeTree",
+                  "Node Id": "ReadFromMergeTree_8",
+                  "Description": "p_b",
+                  "Read Type": "Default",
+                  "Parts": 2,
+                  "Granules": 2,
+                  "Indexes": [
+                    {
+                      "Type": "PrimaryKey",
+                      "Condition": "true",
+                      "Initial Parts": 2,
+                      "Selected Parts": 2,
+                      "Initial Granules": 2,
+                      "Selected Granules": 2
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

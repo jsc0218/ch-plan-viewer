@@ -1,0 +1,22 @@
+Output: count()
+
+Aggregating
+│  Keys:
+│  Aggregates: count()
+│  Skip merging: 0
+└──Filter ((WHERE + Change column names to column identifiers))
+   │  Filter column: id < 100000
+   └──ReadFromMergeTree (default.rmt)
+         Read type: Default
+         FINAL: 1
+         Parts: 2 | Granules: 25
+         Output: id
+         Indexes:
+           PrimaryKey
+             Keys:
+               id
+             Condition: (id in (-Inf, 99999])
+             Parts: 2/2
+             Granules: 25/36
+             Search Algorithm: binary search
+           Ranges: 2

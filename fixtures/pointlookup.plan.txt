@@ -1,0 +1,17 @@
+Output: id, k, v
+
+ReadFromMergeTree (default.plan_demo)
+   Read type: Default
+   Parts: 1 | Granules: 1
+   Output: id, k, v
+   Prewhere filter
+   Prewhere filter column:  id = 4242
+   Indexes:
+     PrimaryKey
+       Keys:
+         id
+       Condition: (id in [4242, 4242])
+       Parts: 1/5
+       Granules: 1/612
+       Search Algorithm: binary search
+     Ranges: 1
